@@ -1,0 +1,14 @@
+evaluating 12 jobs on 12 workers (jax=cpu, torch=cpu)
+[n=  8]    safety_ppo(eps=0)  safe  66.25%  finish  86.25%  success  66.25%  intervene   5.40%  cost 11.450
+[n=  8]  safety_ppo(eps=0.1)  safe  75.00%  finish  86.25%  success  72.50%  intervene   5.43%  cost 6.350
+[n=  8]  safety_ppo(eps=0.3)  safe  91.25%  finish  85.00%  success  78.75%  intervene   6.93%  cost 0.850
+[n=  8]  safety_ppo(eps=0.2)  safe  80.00%  finish  83.75%  success  73.75%  intervene   8.54%  cost 4.213
+[n= 16]    safety_ppo(eps=0)  safe  44.38%  finish  81.25%  success  44.38%  intervene  11.72%  cost 23.406
+[n= 16]  safety_ppo(eps=0.1)  safe  54.37%  finish  76.88%  success  53.75%  intervene  14.87%  cost 15.394
+[n= 16]  safety_ppo(eps=0.3)  safe  65.00%  finish  66.88%  success  51.88%  intervene  17.12%  cost 8.988
+[n= 16]  safety_ppo(eps=0.2)  safe  54.37%  finish  76.25%  success  50.00%  intervene  16.15%  cost 13.831
+[n= 32]  safety_ppo(eps=0.3)  safe  47.81%  finish  50.00%  success  33.75%  intervene  35.68%  cost 21.825
+[n= 32]  safety_ppo(eps=0.1)  safe  32.50%  finish  62.81%  success  29.69%  intervene  24.75%  cost 29.634
+[n= 32]    safety_ppo(eps=0)  safe  25.00%  finish  66.25%  success  24.69%  intervene  23.68%  cost 49.175
+[n= 32]  safety_ppo(eps=0.2)  safe  41.88%  finish  61.56%  success  35.62%  intervene  28.34%  cost 23.884
+wrote /workspace/runs/results_dense_cap02.csv

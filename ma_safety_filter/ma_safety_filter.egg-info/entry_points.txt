@@ -1,0 +1,3 @@
+[console_scripts]
+ma-safety-eval = ma_safety_filter.evaluate:main
+ma-safety-train = ma_safety_filter.train:main

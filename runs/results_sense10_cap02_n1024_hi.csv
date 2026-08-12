@@ -1,0 +1,2 @@
+method,num_agents,area_size,n_obs,safe_rate,safe_rate_std,finish_rate,finish_rate_std,success_rate,success_rate_std,reward,cost,intervention_rate,n_episodes
+safety_ppo,1024,32.0,8,0.8141276041666666,0.023991570016521198,0.026692708333333332,0.004806257506586393,0.0234375,0.005228638803453454,-5859.172106027603,7.416341145833333,0.9042660395304362,3

@@ -1,0 +1,20 @@
+evaluating 18 jobs on 12 workers (jax=cpu, torch=cpu)
+[n=  8]  safety_ppo(eps=0.2)  safe  56.25%  finish  80.00%  success  55.00%  intervene  10.77%  cost 12.488
+[n=  8]  safety_ppo(eps=0.3)  safe  60.00%  finish  78.75%  success  57.50%  intervene  11.74%  cost 11.700
+[n=  8]  safety_ppo(eps=0.1)  safe  56.25%  finish  82.50%  success  56.25%  intervene   7.81%  cost 13.875
+[n=  8]  safety_ppo(eps=0.4)  safe  65.00%  finish  72.50%  success  56.25%  intervene  16.61%  cost 15.863
+[n=  8]  safety_ppo(eps=0.6)  safe  63.75%  finish  68.75%  success  51.25%  intervene  22.40%  cost 12.400
+[n=  8]  safety_ppo(eps=0.8)  safe  83.75%  finish  43.75%  success  38.75%  intervene  35.50%  cost 8.938
+[n= 16]  safety_ppo(eps=0.2)  safe  38.75%  finish  61.25%  success  33.75%  intervene  26.97%  cost 34.206
+[n= 16]  safety_ppo(eps=0.8)  safe  46.25%  finish  27.50%  success  19.38%  intervene  58.67%  cost 41.013
+[n= 16]  safety_ppo(eps=0.6)  safe  46.25%  finish  40.00%  success  28.12%  intervene  45.52%  cost 31.650
+[n= 16]  safety_ppo(eps=0.3)  safe  45.00%  finish  52.50%  success  36.25%  intervene  31.67%  cost 34.569
+[n= 16]  safety_ppo(eps=0.1)  safe  33.75%  finish  63.75%  success  31.25%  intervene  25.97%  cost 40.663
+[n= 16]  safety_ppo(eps=0.4)  safe  43.12%  finish  50.00%  success  30.63%  intervene  35.59%  cost 30.788
+[n= 32]  safety_ppo(eps=0.1)  safe  19.38%  finish  50.94%  success  18.12%  intervene  38.48%  cost 66.503
+[n= 32]  safety_ppo(eps=0.2)  safe  23.12%  finish  43.75%  success  20.31%  intervene  42.65%  cost 61.466
+[n= 32]  safety_ppo(eps=0.4)  safe  31.56%  finish  35.31%  success  20.00%  intervene  50.96%  cost 49.038
+[n= 32]  safety_ppo(eps=0.6)  safe  31.87%  finish  27.50%  success  13.12%  intervene  63.79%  cost 51.909
+[n= 32]  safety_ppo(eps=0.3)  safe  23.75%  finish  36.88%  success  18.75%  intervene  50.68%  cost 71.053
+[n= 32]  safety_ppo(eps=0.8)  safe  36.88%  finish  13.12%  success   8.12%  intervene  76.34%  cost 47.969
+wrote /workspace/ma_safety_repro_full/runs/results_sense10_small.csv

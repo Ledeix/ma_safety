@@ -1,0 +1,13 @@
+evaluating 5 jobs on 5 workers (jax=gpu, torch=cuda)
+/usr/local/lib/python3.12/dist-packages/stable_baselines3/common/on_policy_algorithm.py:150: UserWarning: You are trying to run SafetyPPO1P on the GPU, but it is primarily intended to run on the CPU when not using a CNN policy (you are using ActorCriticPolicy which should be a MlpPolicy). See https://github.com/DLR-RM/stable-baselines3/issues/1245 for more info. You can pass `device='cpu'` or `export CUDA_VISIBLE_DEVICES=` to force using the CPU.Note: The model will train, but the GPU utilization will be poor and the training might take longer than on CPU.
+  warnings.warn(
+/usr/local/lib/python3.12/dist-packages/stable_baselines3/common/on_policy_algorithm.py:150: UserWarning: You are trying to run SafetyPPO1P on the GPU, but it is primarily intended to run on the CPU when not using a CNN policy (you are using ActorCriticPolicy which should be a MlpPolicy). See https://github.com/DLR-RM/stable-baselines3/issues/1245 for more info. You can pass `device='cpu'` or `export CUDA_VISIBLE_DEVICES=` to force using the CPU.Note: The model will train, but the GPU utilization will be poor and the training might take longer than on CPU.
+  warnings.warn(
+/usr/local/lib/python3.12/dist-packages/stable_baselines3/common/on_policy_algorithm.py:150: UserWarning: You are trying to run SafetyPPO1P on the GPU, but it is primarily intended to run on the CPU when not using a CNN policy (you are using ActorCriticPolicy which should be a MlpPolicy). See https://github.com/DLR-RM/stable-baselines3/issues/1245 for more info. You can pass `device='cpu'` or `export CUDA_VISIBLE_DEVICES=` to force using the CPU.Note: The model will train, but the GPU utilization will be poor and the training might take longer than on CPU.
+  warnings.warn(
+[n=1024]              nominal  safe   1.56%  finish  99.87%  success   1.56%  intervene   0.00%  cost 48.368
+[n=1024]  safety_ppo(eps=0.4)  safe  68.52%  finish  39.62%  success  31.67%  intervene  55.66%  cost 202.020
+[n=1024]  safety_ppo(eps=0.1)  safe  18.23%  finish  52.96%  success  16.41%  intervene  42.95%  cost 636.993
+[n=1024]  safety_ppo(eps=0.2)  safe  33.24%  finish  48.99%  success  25.55%  intervene  46.75%  cost 516.099
+[n=1024]                gcbf+  safe  99.93%  finish  62.27%  success  62.21%  intervene   0.00%  cost 0.013
+wrote /workspace/runs/results_n1024.csv

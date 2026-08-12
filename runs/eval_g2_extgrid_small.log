@@ -1,0 +1,20 @@
+evaluating 18 jobs on 12 workers (jax=cpu, torch=cpu)
+[n=  8]  safety_ppo(eps=0.2)  safe  75.00%  finish  90.00%  success  75.00%  intervene   4.52%  cost 5.412
+[n=  8]  safety_ppo(eps=0.3)  safe  76.25%  finish  87.50%  success  72.50%  intervene   4.67%  cost 3.788
+[n=  8]  safety_ppo(eps=0.1)  safe  66.25%  finish  90.00%  success  66.25%  intervene   4.79%  cost 8.012
+[n=  8]  safety_ppo(eps=0.4)  safe  86.25%  finish  83.75%  success  77.50%  intervene   6.91%  cost 2.763
+[n=  8]  safety_ppo(eps=0.6)  safe  95.00%  finish  76.25%  success  73.75%  intervene  10.32%  cost 1.175
+[n=  8]  safety_ppo(eps=0.8)  safe 100.00%  finish  61.25%  success  61.25%  intervene  17.46%  cost 0.000
+[n= 16]  safety_ppo(eps=0.1)  safe  56.88%  finish  83.12%  success  55.00%  intervene   8.17%  cost 10.631
+[n= 16]  safety_ppo(eps=0.4)  safe  81.88%  finish  70.00%  success  63.75%  intervene  14.14%  cost 4.831
+[n= 16]  safety_ppo(eps=0.2)  safe  69.38%  finish  80.62%  success  63.75%  intervene   8.72%  cost 7.344
+[n= 16]  safety_ppo(eps=0.6)  safe  95.00%  finish  56.25%  success  55.62%  intervene  20.96%  cost 0.856
+[n= 16]  safety_ppo(eps=0.3)  safe  71.88%  finish  76.25%  success  61.88%  intervene  12.33%  cost 5.225
+[n= 16]  safety_ppo(eps=0.8)  safe  95.00%  finish  36.88%  success  36.88%  intervene  37.28%  cost 2.294
+[n= 32]  safety_ppo(eps=0.4)  safe  64.38%  finish  55.94%  success  48.12%  intervene  27.60%  cost 14.441
+[n= 32]  safety_ppo(eps=0.6)  safe  84.69%  finish  43.44%  success  41.56%  intervene  37.00%  cost 3.600
+[n= 32]  safety_ppo(eps=0.8)  safe  91.88%  finish  25.31%  success  24.69%  intervene  54.66%  cost 2.413
+[n= 32]  safety_ppo(eps=0.1)  safe  42.19%  finish  71.88%  success  40.31%  intervene  18.03%  cost 25.872
+[n= 32]  safety_ppo(eps=0.2)  safe  48.44%  finish  69.38%  success  44.06%  intervene  20.61%  cost 21.369
+[n= 32]  safety_ppo(eps=0.3)  safe  56.88%  finish  62.19%  success  44.38%  intervene  24.97%  cost 21.509
+wrote /workspace/ma_safety_repro_full/runs/results_g2_extgrid_small.csv

@@ -1,0 +1,8 @@
+evaluating 2 jobs on 2 workers (jax=gpu, torch=cuda)
+/usr/local/lib/python3.12/dist-packages/stable_baselines3/common/on_policy_algorithm.py:150: UserWarning: You are trying to run SafetyPPO1P on the GPU, but it is primarily intended to run on the CPU when not using a CNN policy (you are using ActorCriticPolicy which should be a MlpPolicy). See https://github.com/DLR-RM/stable-baselines3/issues/1245 for more info. You can pass `device='cpu'` or `export CUDA_VISIBLE_DEVICES=` to force using the CPU.Note: The model will train, but the GPU utilization will be poor and the training might take longer than on CPU.
+  warnings.warn(
+/usr/local/lib/python3.12/dist-packages/stable_baselines3/common/on_policy_algorithm.py:150: UserWarning: You are trying to run SafetyPPO1P on the GPU, but it is primarily intended to run on the CPU when not using a CNN policy (you are using ActorCriticPolicy which should be a MlpPolicy). See https://github.com/DLR-RM/stable-baselines3/issues/1245 for more info. You can pass `device='cpu'` or `export CUDA_VISIBLE_DEVICES=` to force using the CPU.Note: The model will train, but the GPU utilization will be poor and the training might take longer than on CPU.
+  warnings.warn(
+[n=1024] safety_ppo(eps=0.95)  safe  99.93%  finish   0.52%  success   0.52%  intervene  96.47%  cost 0.009
+[n=1024]  safety_ppo(eps=0.9)  safe  99.32%  finish  31.09%  success  31.02%  intervene  48.60%  cost 0.201
+wrote /workspace/runs/results_n1024_16M_hi2.csv

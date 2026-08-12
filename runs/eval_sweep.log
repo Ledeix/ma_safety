@@ -1,0 +1,5 @@
+WARNING:2026-08-03 00:06:49,050:jax._src.xla_bridge:969: An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+loaded SafetyPPO1P from /workspace/runs/safety_ppo_di8; obs dim 61, k_neighbors 7
+[n=  8] safety_ppo(eps=0)  safe  68.75%  finish  78.75%  success  62.50%  intervene   9.35%  cost 5.550
+[n=  8] safety_ppo(eps=0.1)  safe  88.75%  finish  80.00%  success  75.00%  intervene  11.63%  cost 1.575
+[n=  8] safety_ppo(eps=0.2)  safe  96.25%  finish  68.75%  success  67.50%  intervene  15.42%  cost 0.225

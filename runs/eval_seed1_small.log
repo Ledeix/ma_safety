@@ -1,0 +1,20 @@
+evaluating 18 jobs on 12 workers (jax=cpu, torch=cpu)
+[n=  8]  safety_ppo(eps=0.2)  safe  68.75%  finish  86.25%  success  68.75%  intervene   6.71%  cost 4.075
+[n=  8]  safety_ppo(eps=0.3)  safe  76.25%  finish  85.00%  success  71.25%  intervene   6.55%  cost 2.800
+[n=  8]  safety_ppo(eps=0.1)  safe  61.25%  finish  83.75%  success  58.75%  intervene   7.03%  cost 8.988
+[n=  8]  safety_ppo(eps=0.4)  safe  87.50%  finish  85.00%  success  78.75%  intervene   7.36%  cost 2.163
+[n=  8]  safety_ppo(eps=0.6)  safe  96.25%  finish  75.00%  success  72.50%  intervene  10.46%  cost 0.512
+[n=  8]  safety_ppo(eps=0.8)  safe  98.75%  finish  50.00%  success  50.00%  intervene  23.31%  cost 0.237
+[n= 16]  safety_ppo(eps=0.2)  safe  55.62%  finish  74.38%  success  52.50%  intervene  12.01%  cost 11.262
+[n= 16]  safety_ppo(eps=0.1)  safe  50.62%  finish  80.62%  success  50.62%  intervene   9.72%  cost 11.863
+[n= 16]  safety_ppo(eps=0.4)  safe  78.75%  finish  68.75%  success  61.88%  intervene  14.33%  cost 4.144
+[n= 16]  safety_ppo(eps=0.6)  safe  87.50%  finish  58.75%  success  55.00%  intervene  22.07%  cost 3.081
+[n= 16]  safety_ppo(eps=0.8)  safe  96.25%  finish  34.38%  success  34.38%  intervene  36.09%  cost 0.356
+[n= 16]  safety_ppo(eps=0.3)  safe  62.50%  finish  71.25%  success  55.00%  intervene  14.25%  cost 7.519
+[n= 32]  safety_ppo(eps=0.6)  safe  75.31%  finish  42.81%  success  37.19%  intervene  36.84%  cost 6.303
+[n= 32]  safety_ppo(eps=0.4)  safe  53.12%  finish  54.69%  success  39.06%  intervene  27.86%  cost 13.175
+[n= 32]  safety_ppo(eps=0.3)  safe  47.19%  finish  60.31%  success  40.62%  intervene  22.61%  cost 15.231
+[n= 32]  safety_ppo(eps=0.1)  safe  29.69%  finish  72.19%  success  29.38%  intervene  16.65%  cost 23.475
+[n= 32]  safety_ppo(eps=0.2)  safe  35.94%  finish  63.75%  success  34.06%  intervene  21.91%  cost 24.791
+[n= 32]  safety_ppo(eps=0.8)  safe  89.38%  finish  22.81%  success  22.19%  intervene  54.33%  cost 2.772
+wrote /workspace/ma_safety_repro_full/runs/results_seed1_small.csv

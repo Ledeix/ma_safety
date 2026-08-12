@@ -1,0 +1,27 @@
+{
+  "env_id": "DoubleIntegrator",
+  "num_agents": 8,
+  "n_ego": 4,
+  "n_worlds": 32,
+  "area_size": 2.0,
+  "n_obs": 8,
+  "max_step": 256,
+  "dt": 0.03,
+  "residual_action": true,
+  "residual_gain": 2.0,
+  "obs_cfg": {
+    "k_neighbors": 7,
+    "k_lidar": 8,
+    "observe_all_neighbors": false,
+    "neighbor_clip": 4.0,
+    "n_rays": 32,
+    "comm_radius": 0.5,
+    "car_radius": 0.05,
+    "v_max": 0.5,
+    "pad_far": 2.0,
+    "pad_mode": "receding_ego",
+    "margin_cap": 0.1,
+    "dt": 0.03,
+    "mass": 0.1
+  }
+}

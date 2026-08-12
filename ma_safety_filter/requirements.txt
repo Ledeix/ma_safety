@@ -1,0 +1,48 @@
+# Exact versions this study ran on (Python 3.12.3, CUDA 12/13 driver, RTX 3090).
+#
+#   pip install -r requirements.txt
+#   pip install -e ../gcbfplus -e ../safety-stable-baselines
+#   export PYTHONPATH=$PWD:$PYTHONPATH
+#
+# Two notes before you pin anything looser:
+#  * gcbfplus does NOT bound its jax version, and newer jax breaks it -- 0.4.38
+#    is the version validated here.
+#  * jax[cpu] is enough for everything except the CBF-QP baseline at n>=1024;
+#    swap in jax[cuda12]==0.4.38 / jaxlib==0.4.38+cuda12 for --jax-platform gpu.
+#    PyTorch uses the GPU either way.
+
+# --- simulator + GCBF+ side (JAX)
+jax==0.4.38
+jaxlib==0.4.38
+flax==0.10.2
+optax==0.2.4
+jraph==0.0.6.dev0
+jaxtyping==0.3.11
+einops==0.8.2
+tensorflow-probability==0.25.0
+orbax-checkpoint==0.11.5
+# the CBF-QP solver GCBF+ uses; not on PyPI
+jaxproxqp @ git+https://github.com/oswinso/jaxproxqp.git
+
+# --- learner side (PyTorch / SB3)
+torch==2.8.0
+stable-baselines3==2.9.0
+gymnasium==1.3.0
+tensorboard==2.21.0
+
+# --- shared
+numpy==2.1.2
+scipy==1.18.0
+matplotlib==3.11.1
+opencv-python-headless==5.0.0.93
+PyYAML==6.0.3
+tqdm==4.70.0
+loguru==0.7.3
+attrs==25.4.0
+rich==15.0.0
+seaborn==0.13.2
+colour==0.1.5
+control==0.10.2
+
+# --- tests
+pytest==9.1.1

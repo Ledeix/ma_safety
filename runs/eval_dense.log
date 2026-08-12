@@ -1,0 +1,32 @@
+evaluating 24 jobs on 12 workers (jax=cpu, torch=cpu)
+2026-08-03 13:40:49.446 | DEBUG    | jaxproxqp.settings:default:62 - Using default settings for float32
+2026-08-03 13:40:49.702 | DEBUG    | jaxproxqp.settings:default:62 - Using default settings for float32
+[n=  8]              nominal  safe  53.75%  finish  96.25%  success  53.75%  intervene   0.00%  cost 9.688
+[n= 16]              nominal  safe  41.88%  finish  93.12%  success  41.25%  intervene   0.00%  cost 12.688
+2026-08-03 13:40:52.672 | DEBUG    | jaxproxqp.settings:default:62 - Using default settings for float32
+2026-08-03 13:40:52.828 | DEBUG    | jaxproxqp.settings:default:62 - Using default settings for float32
+[n=  8]  safety_ppo(eps=0.1)  safe  86.25%  finish  75.00%  success  68.75%  intervene  12.58%  cost 3.237
+[n=  8]    safety_ppo(eps=0)  safe  65.00%  finish  85.00%  success  65.00%  intervene   6.51%  cost 8.350
+[n=  8]  safety_ppo(eps=0.3)  safe  98.75%  finish  51.25%  success  51.25%  intervene  22.00%  cost 0.138
+[n=  8]  safety_ppo(eps=0.2)  safe 100.00%  finish  63.75%  success  63.75%  intervene  16.82%  cost 0.000
+[n=  8]                gcbf+  safe 100.00%  finish  85.00%  success  85.00%  intervene   0.00%  cost 0.000
+[n= 16]    safety_ppo(eps=0)  safe  43.12%  finish  68.12%  success  42.50%  intervene  16.78%  cost 22.756
+2026-08-03 13:41:09.416 | DEBUG    | jaxproxqp.settings:default:62 - Using default settings for float32
+2026-08-03 13:41:10.335 | DEBUG    | jaxproxqp.settings:default:62 - Using default settings for float32
+[n= 16]  safety_ppo(eps=0.1)  safe  70.62%  finish  55.62%  success  49.38%  intervene  27.61%  cost 13.537
+[n= 32]              nominal  safe  22.19%  finish  93.75%  success  21.88%  intervene   0.00%  cost 16.950
+[n=  8]        dec_share_cbf  safe 100.00%  finish  75.00%  success  75.00%  intervene  50.56%  cost 0.000
+[n= 16]  safety_ppo(eps=0.3)  safe  94.38%  finish  38.75%  success  38.12%  intervene  32.81%  cost 1.475
+[n= 16]                gcbf+  safe 100.00%  finish  71.88%  success  71.88%  intervene   0.00%  cost 0.000
+[n= 16]  safety_ppo(eps=0.2)  safe  92.50%  finish  48.12%  success  45.62%  intervene  28.85%  cost 1.575
+[n= 16]        dec_share_cbf  safe  97.50%  finish  63.75%  success  63.12%  intervene  59.88%  cost 0.194
+[n= 32]    safety_ppo(eps=0)  safe  28.12%  finish  53.75%  success  27.50%  intervene  30.49%  cost 42.619
+[n= 32]  safety_ppo(eps=0.1)  safe  67.50%  finish  40.94%  success  35.00%  intervene  41.74%  cost 21.197
+[n=  8]             gcbf+_qp  safe  80.00%  finish  95.00%  success  77.50%  intervene  28.06%  cost 3.375
+[n= 32]  safety_ppo(eps=0.3)  safe  86.25%  finish  22.50%  success  21.56%  intervene  52.53%  cost 7.203
+[n= 32]  safety_ppo(eps=0.2)  safe  85.00%  finish  31.87%  success  30.63%  intervene  46.27%  cost 5.784
+[n= 32]                gcbf+  safe  99.69%  finish  60.00%  success  60.00%  intervene   0.00%  cost 0.016
+[n= 32]        dec_share_cbf  safe  96.25%  finish  60.31%  success  59.38%  intervene  68.51%  cost 0.481
+[n= 16]             gcbf+_qp  safe  71.25%  finish  87.50%  success  63.75%  intervene  38.90%  cost 4.256
+[n= 32]             gcbf+_qp  safe  48.75%  finish  86.56%  success  46.56%  intervene  51.15%  cost 12.941
+wrote /workspace/runs/results_dense.csv

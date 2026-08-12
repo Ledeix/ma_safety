@@ -1,0 +1,20 @@
+evaluating 18 jobs on 12 workers (jax=cpu, torch=cpu)
+[n=  8]  safety_ppo(eps=0.2)  safe  80.00%  finish  92.50%  success  76.25%  intervene   2.97%  cost 2.450
+[n=  8]  safety_ppo(eps=0.3)  safe  83.75%  finish  91.25%  success  77.50%  intervene   3.61%  cost 1.788
+[n=  8]  safety_ppo(eps=0.1)  safe  70.00%  finish  92.50%  success  70.00%  intervene   2.95%  cost 4.000
+[n=  8]  safety_ppo(eps=0.4)  safe  81.25%  finish  87.50%  success  75.00%  intervene   5.95%  cost 2.913
+[n=  8]  safety_ppo(eps=0.8)  safe  98.75%  finish  61.25%  success  61.25%  intervene  18.28%  cost 0.075
+[n=  8]  safety_ppo(eps=0.6)  safe  92.50%  finish  82.50%  success  77.50%  intervene   9.09%  cost 0.800
+[n= 16]  safety_ppo(eps=0.1)  safe  51.88%  finish  87.50%  success  50.62%  intervene   6.37%  cost 8.606
+[n= 16]  safety_ppo(eps=0.2)  safe  62.50%  finish  85.62%  success  60.62%  intervene   6.84%  cost 6.438
+[n= 16]  safety_ppo(eps=0.3)  safe  65.62%  finish  82.50%  success  61.25%  intervene   8.05%  cost 5.244
+[n= 16]  safety_ppo(eps=0.4)  safe  68.12%  finish  78.12%  success  60.00%  intervene  10.28%  cost 5.269
+[n= 16]  safety_ppo(eps=0.6)  safe  86.88%  finish  66.25%  success  61.88%  intervene  18.30%  cost 1.619
+[n= 16]  safety_ppo(eps=0.8)  safe  92.50%  finish  45.00%  success  43.12%  intervene  33.98%  cost 1.219
+[n= 32]  safety_ppo(eps=0.4)  safe  46.88%  finish  68.44%  success  40.62%  intervene  21.67%  cost 9.122
+[n= 32]  safety_ppo(eps=0.1)  safe  30.63%  finish  80.94%  success  30.31%  intervene  11.66%  cost 14.584
+[n= 32]  safety_ppo(eps=0.2)  safe  40.31%  finish  75.94%  success  37.81%  intervene  15.17%  cost 13.728
+[n= 32]  safety_ppo(eps=0.3)  safe  52.50%  finish  72.19%  success  45.94%  intervene  16.49%  cost 10.141
+[n= 32]  safety_ppo(eps=0.8)  safe  84.06%  finish  32.19%  success  29.69%  intervene  51.26%  cost 2.872
+[n= 32]  safety_ppo(eps=0.6)  safe  58.13%  finish  54.37%  success  40.31%  intervene  32.63%  cost 5.591
+wrote /workspace/ma_safety_repro_full/runs/results_seed2_small.csv

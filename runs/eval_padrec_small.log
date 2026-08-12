@@ -1,0 +1,20 @@
+evaluating 18 jobs on 12 workers (jax=cpu, torch=cpu)
+[n=  8]  safety_ppo(eps=0.1)  safe  68.75%  finish  90.00%  success  68.75%  intervene   6.07%  cost 5.463
+[n=  8]  safety_ppo(eps=0.4)  safe  86.25%  finish  82.50%  success  75.00%  intervene   6.95%  cost 2.900
+[n=  8]  safety_ppo(eps=0.3)  safe  73.75%  finish  88.75%  success  70.00%  intervene   6.56%  cost 4.688
+[n=  8]  safety_ppo(eps=0.2)  safe  68.75%  finish  90.00%  success  66.25%  intervene   8.14%  cost 7.312
+[n=  8]  safety_ppo(eps=0.6)  safe  96.25%  finish  76.25%  success  75.00%  intervene  11.69%  cost 1.125
+[n=  8]  safety_ppo(eps=0.8)  safe  97.50%  finish  60.00%  success  58.75%  intervene  20.35%  cost 0.412
+[n= 16]  safety_ppo(eps=0.3)  safe  69.38%  finish  75.00%  success  61.25%  intervene  14.70%  cost 10.250
+[n= 16]  safety_ppo(eps=0.4)  safe  71.88%  finish  72.50%  success  60.62%  intervene  17.05%  cost 7.487
+[n= 16]  safety_ppo(eps=0.8)  safe  91.88%  finish  36.88%  success  35.62%  intervene  37.17%  cost 4.925
+[n= 16]  safety_ppo(eps=0.1)  safe  57.50%  finish  78.75%  success  56.25%  intervene  13.06%  cost 19.587
+[n= 16]  safety_ppo(eps=0.2)  safe  60.62%  finish  76.25%  success  54.37%  intervene  14.67%  cost 13.488
+[n= 16]  safety_ppo(eps=0.6)  safe  93.12%  finish  61.88%  success  59.38%  intervene  21.58%  cost 0.869
+[n= 32]  safety_ppo(eps=0.3)  safe  63.75%  finish  60.31%  success  49.69%  intervene  25.34%  cost 16.678
+[n= 32]  safety_ppo(eps=0.1)  safe  41.56%  finish  67.50%  success  39.06%  intervene  23.78%  cost 31.884
+[n= 32]  safety_ppo(eps=0.6)  safe  84.06%  finish  41.25%  success  38.75%  intervene  39.06%  cost 3.744
+[n= 32]  safety_ppo(eps=0.2)  safe  51.25%  finish  63.44%  success  44.69%  intervene  23.59%  cost 20.300
+[n= 32]  safety_ppo(eps=0.8)  safe  86.56%  finish  24.69%  success  23.12%  intervene  54.39%  cost 5.016
+[n= 32]  safety_ppo(eps=0.4)  safe  66.25%  finish  54.37%  success  45.00%  intervene  29.37%  cost 12.716
+wrote /workspace/ma_safety_repro_full/runs/results_padrec_small.csv

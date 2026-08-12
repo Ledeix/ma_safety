@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ma_safety_filter"
+version = "0.1.0"
+description = "SafetyPPO safety filters for multi-agent GCBF+ scenarios"
+readme = "README.md"
+requires-python = ">=3.10"
+
+# The two research repos this builds on are NOT on PyPI and must be installed
+# separately (see requirements.txt); they are deliberately left out of
+# `dependencies` so `pip install -e .` cannot silently pull a wrong version:
+#
+#   pip install -e ../gcbfplus              # commit fb44990
+#   pip install -e ../safety-stable-baselines   # commit c574ff3 (v0.4.0 API)
+#
+# gcbfplus in particular does not bound its jax version and breaks on newer jax.
+dependencies = [
+  "jax==0.4.38",
+  "jaxlib==0.4.38",
+  "flax==0.10.2",
+  "optax==0.2.4",
+  "jraph==0.0.6.dev0",
+  "jaxtyping",
+  "einops",
+  "tensorflow-probability==0.25.0",
+  "torch>=2.0",
+  "stable-baselines3>=2.3",
+  "gymnasium>=1.0",
+  "tensorboard",
+  "numpy",
+  "scipy",
+  "matplotlib",
+  "opencv-python-headless",
+  "pyyaml",
+  "tqdm",
+  "loguru",
+  "attrs",
+  "rich",
+  "seaborn",
+  "colour",
+  "control",
+]
+
+[project.optional-dependencies]
+tests = ["pytest"]
+# --jax-platform gpu (only pays off for the CBF-QP baseline at large n)
+cuda = ["jax[cuda12]==0.4.38"]
+
+[project.scripts]
+ma-safety-train = "ma_safety_filter.train:main"
+ma-safety-eval = "ma_safety_filter.evaluate:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ma_safety_filter*"]

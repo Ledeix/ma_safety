@@ -1,0 +1,8 @@
+evaluating 6 jobs on 6 workers (jax=cpu, torch=cpu)
+[n=  8]  safety_ppo(eps=0.1)  safe  86.25%  finish  61.25%  success  57.50%  intervene  22.68%  cost 2.525
+[n=  8]    safety_ppo(eps=0)  safe  66.25%  finish  68.75%  success  56.25%  intervene  20.04%  cost 12.512
+[n=  8]  safety_ppo(eps=0.2)  safe  86.25%  finish  57.50%  success  55.00%  intervene  23.83%  cost 3.550
+[n= 16]  safety_ppo(eps=0.1)  safe  68.12%  finish  42.50%  success  37.50%  intervene  38.40%  cost 8.562
+[n= 16]    safety_ppo(eps=0)  safe  48.12%  finish  52.50%  success  39.38%  intervene  33.34%  cost 14.463
+[n= 16]  safety_ppo(eps=0.2)  safe  80.62%  finish  38.75%  success  36.88%  intervene  41.67%  cost 6.888
+wrote /workspace/runs/ckpt_eval/ck_2000000.csv

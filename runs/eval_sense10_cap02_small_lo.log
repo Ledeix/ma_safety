@@ -1,0 +1,8 @@
+evaluating 6 jobs on 6 workers (jax=cpu, torch=cpu)
+[n=  8] safety_ppo(eps=0.05)  safe  61.25%  finish  78.75%  success  60.00%  intervene  10.87%  cost 16.150
+[n=  8]    safety_ppo(eps=0)  safe  52.50%  finish  78.75%  success  52.50%  intervene   9.73%  cost 17.775
+[n= 16] safety_ppo(eps=0.05)  safe  42.50%  finish  66.88%  success  41.88%  intervene  20.35%  cost 33.275
+[n= 16]    safety_ppo(eps=0)  safe  36.88%  finish  70.00%  success  36.25%  intervene  17.82%  cost 31.706
+[n= 32] safety_ppo(eps=0.05)  safe  27.50%  finish  54.69%  success  25.94%  intervene  33.40%  cost 52.950
+[n= 32]    safety_ppo(eps=0)  safe  22.50%  finish  57.81%  success  22.50%  intervene  30.11%  cost 60.359
+wrote /workspace/ma_safety_repro_full/runs/results_sense10_cap02_small_lo.csv
