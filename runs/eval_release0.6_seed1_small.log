@@ -1,0 +1,5 @@
+evaluating 3 jobs on 6 workers (jax=cpu, torch=cpu)
+[n=  8] safety_ppo(eps=0,H=10)  safe  93.75%  finish  86.25%  success  82.50%  intervene   5.83%  cost 1.500
+[n= 16] safety_ppo(eps=0,H=10)  safe  91.25%  finish  75.62%  success  71.88%  intervene   9.68%  cost 1.569
+[n= 32] safety_ppo(eps=0,H=10)  safe  83.12%  finish  67.50%  success  60.94%  intervene  17.76%  cost 3.891
+wrote /mnt/c/Users/Ledeix/multiagent_safety/ma_safety/runs/results_release0.6_seed1_small.csv

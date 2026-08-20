@@ -139,13 +139,14 @@ class SafetyPPOValueFilter(Controller):
     At every step and for every ego independently:
 
     1. build the ego observation (``k_neighbors`` nearest neighbours + LiDAR);
-    2. predict the observation one step ahead **under the nominal action**
-       (:func:`~ma_safety_filter.observations.predict_next_obs`);
-    3. score it with ``min( g(s'), V(s') )`` -- the margin the nominal is about
-       to incur, and the critic's verdict on everything after that.  Under the
-       library's avoid backup ``V(s)`` is the discounted worst future margin
-       *from the next state on*, so the ``min`` with ``g(s')`` is exactly the
-       missing first term;
+    2. predict the observation ``horizon`` steps ahead **under the nominal
+       action**, held (:func:`~ma_safety_filter.observations.rollout_margins`);
+    3. score it with ``min( min_h g(s_h), V(s_H) )`` -- the worst margin the
+       nominal is about to incur over the horizon, and the critic's verdict on
+       everything after that.  Under the library's avoid backup ``V(s)`` is the
+       discounted worst future margin *from that state on*, so this is the
+       ``H``-step expansion of the same operator; at ``horizon=1`` it is exactly
+       ``min( g(s'), V(s') )``, the original rule;
     4. if that score drops below ``eps_engage``, hand the agent to the safety
        actor; hold it there (hysteresis) until the score recovers past
        ``eps_release``, which stops the chattering an un-latched filter shows at
@@ -153,6 +154,11 @@ class SafetyPPOValueFilter(Controller):
 
     :param mode: ``"lookahead"`` (above) or ``"value"`` (gate on ``V(s)`` at the
         current state -- cheaper, later, and included for the ablation).
+    :param horizon: how many steps the lookahead rolls forward.  Longer buys
+        warning *time* without touching the threshold, but the neighbour
+        extrapolation is constant-velocity, so its error grows with the horizon:
+        at ``dt=0.03`` a 0.5 m/s neighbour drifts 0.15 m over 10 steps, which is
+        1.5x a ``margin_cap`` of 0.1.  Ignored in ``"value"`` mode.
     :param residual: the policy was trained as a residual on the nominal, so an
         engaged agent is commanded ``clip(u_ref + pi(s))`` rather than ``pi(s)``.
         Must match ``Scenario.residual_action`` -- getting it wrong silently
@@ -166,11 +172,12 @@ class SafetyPPOValueFilter(Controller):
                  mode: str = "lookahead", deterministic: bool = True,
                  residual: bool = False, residual_gain: float = 1.0,
                  neighbor_selection: str = "nearest",
-                 neighbor_risk_horizon: float = 1.0):
+                 neighbor_risk_horizon: float = 1.0, horizon: int = 1):
         super().__init__()
         self.model = model
         self.cfg = cfg
         self.mode = mode
+        self.horizon = int(horizon)
         # must match how the training env applied the action (Scenario.residual_action)
         self.residual = bool(residual)
         self.residual_gain = float(residual_gain)
@@ -222,9 +229,8 @@ class SafetyPPOValueFilter(Controller):
         if self.mode == "value":
             score = self._values(obs)
         else:
-            obs_next = O.predict_next_obs(obs, u_nom, self.cfg)
-            score = np.minimum(O.margin_from_obs(obs_next, self.cfg),
-                               self._values(obs_next))
+            g_min, obs_last = O.rollout_margins(obs, u_nom, self.cfg, self.horizon)
+            score = np.minimum(g_min, self._values(obs_last))
 
         if len(self.engaged) != len(obs):
             self.reset(len(obs))

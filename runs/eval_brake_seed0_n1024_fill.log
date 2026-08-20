@@ -1,0 +1,8 @@
+evaluating 2 jobs on 2 workers (jax=gpu, torch=cuda)
+/home/ledeix/workspace/miniconda3/envs/masafety/lib/python3.12/site-packages/stable_baselines3/common/on_policy_algorithm.py:150: UserWarning: You are trying to run SafetyPPO1P on the GPU, but it is primarily intended to run on the CPU when not using a CNN policy (you are using ActorCriticPolicy which should be a MlpPolicy). See https://github.com/DLR-RM/stable-baselines3/issues/1245 for more info. You can pass `device='cpu'` or `export CUDA_VISIBLE_DEVICES=` to force using the CPU.Note: The model will train, but the GPU utilization will be poor and the training might take longer than on CPU.
+  warnings.warn(
+/home/ledeix/workspace/miniconda3/envs/masafety/lib/python3.12/site-packages/stable_baselines3/common/on_policy_algorithm.py:150: UserWarning: You are trying to run SafetyPPO1P on the GPU, but it is primarily intended to run on the CPU when not using a CNN policy (you are using ActorCriticPolicy which should be a MlpPolicy). See https://github.com/DLR-RM/stable-baselines3/issues/1245 for more info. You can pass `device='cpu'` or `export CUDA_VISIBLE_DEVICES=` to force using the CPU.Note: The model will train, but the GPU utilization will be poor and the training might take longer than on CPU.
+  warnings.warn(
+[n=1024]  safety_ppo(eps=0.7)  safe  81.97%  finish  74.93%  success  64.78%  intervene  26.20%  cost 10.391
+[n=1024]  safety_ppo(eps=0.9)  safe  98.93%  finish  35.77%  success  35.64%  intervene  51.06%  cost 0.341
+wrote /mnt/c/Users/Ledeix/multiagent_safety/ma_safety/runs/results_brake_seed0_n1024_fill.csv

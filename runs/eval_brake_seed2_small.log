@@ -1,0 +1,23 @@
+evaluating 21 jobs on 12 workers (jax=cpu, torch=cpu)
+[n=  8]  safety_ppo(eps=0.3)  safe  80.00%  finish  86.25%  success  75.00%  intervene   6.08%  cost 3.525
+[n=  8]    safety_ppo(eps=0)  safe  61.25%  finish  87.50%  success  61.25%  intervene   4.43%  cost 6.775
+[n=  8]  safety_ppo(eps=0.1)  safe  68.75%  finish  87.50%  success  67.50%  intervene   6.24%  cost 6.700
+[n=  8]  safety_ppo(eps=0.4)  safe  85.00%  finish  81.25%  success  75.00%  intervene   7.32%  cost 2.288
+[n=  8]  safety_ppo(eps=0.2)  safe  67.50%  finish  85.00%  success  65.00%  intervene   7.11%  cost 5.325
+[n=  8]  safety_ppo(eps=0.8)  safe  97.50%  finish  56.25%  success  55.00%  intervene  21.03%  cost 0.075
+[n=  8]  safety_ppo(eps=0.6)  safe  92.50%  finish  73.75%  success  68.75%  intervene  12.73%  cost 0.988
+[n= 16]  safety_ppo(eps=0.2)  safe  57.50%  finish  80.00%  success  53.75%  intervene  10.27%  cost 6.975
+[n= 16]  safety_ppo(eps=0.3)  safe  67.50%  finish  76.25%  success  61.25%  intervene  11.90%  cost 6.869
+[n= 16]    safety_ppo(eps=0)  safe  46.88%  finish  82.50%  success  46.25%  intervene   8.15%  cost 14.906
+[n= 16]  safety_ppo(eps=0.1)  safe  55.00%  finish  80.00%  success  55.00%  intervene   9.35%  cost 10.069
+[n= 16]  safety_ppo(eps=0.4)  safe  81.25%  finish  68.12%  success  60.62%  intervene  15.00%  cost 2.769
+[n= 16]  safety_ppo(eps=0.8)  safe  92.50%  finish  39.38%  success  38.75%  intervene  35.00%  cost 0.875
+[n= 16]  safety_ppo(eps=0.6)  safe  71.25%  finish  55.00%  success  48.12%  intervene  24.39%  cost 2.725
+[n= 32]  safety_ppo(eps=0.6)  safe  73.44%  finish  47.50%  success  39.06%  intervene  36.20%  cost 4.116
+[n= 32]  safety_ppo(eps=0.8)  safe  89.38%  finish  27.50%  success  26.25%  intervene  53.71%  cost 2.169
+[n= 32]    safety_ppo(eps=0)  safe  27.81%  finish  76.25%  success  27.81%  intervene  14.25%  cost 23.434
+[n= 32]  safety_ppo(eps=0.1)  safe  33.12%  finish  71.25%  success  32.50%  intervene  17.28%  cost 17.766
+[n= 32]  safety_ppo(eps=0.2)  safe  42.50%  finish  73.75%  success  40.31%  intervene  18.68%  cost 14.838
+[n= 32]  safety_ppo(eps=0.3)  safe  46.25%  finish  64.38%  success  39.69%  intervene  23.90%  cost 12.406
+[n= 32]  safety_ppo(eps=0.4)  safe  52.50%  finish  59.69%  success  40.62%  intervene  26.34%  cost 9.391
+wrote /mnt/c/Users/Ledeix/multiagent_safety/ma_safety/runs/results_brake_seed2_small.csv

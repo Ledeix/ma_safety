@@ -38,11 +38,18 @@ BIG = 1e6
 
 
 # --------------------------------------------------------------------- geometry
-def rect_sdf(pos: jnp.ndarray, obstacles) -> jnp.ndarray:
+def rect_sdf(pos: jnp.ndarray, obstacles, eps: float = 0.0) -> jnp.ndarray:
     """Exact signed distance from a 2-D point to each (rotated) rectangle.
 
     Sign convention matches :meth:`gcbfplus.env.obstacle.Rectangle.inside`:
     ``inside(pos, r)`` is true iff ``rect_sdf(pos) < r``.
+
+    :param eps: smoothing added under the square root.  ``0.0`` (the default) is
+        the exact distance; anything positive costs ``O(eps)`` accuracy and buys
+        a gradient that exists *everywhere* -- ``norm`` is not differentiable at
+        the origin, which is precisely the case "the point is inside the
+        rectangle", and an unguarded NaN there would ride the margin straight
+        onto the reward channel.  Only the braking direction uses it.
     """
     center = obstacles.center                       # (n_obs, 2)
     rel = pos[None, :] - center
@@ -50,7 +57,7 @@ def rect_sdf(pos: jnp.ndarray, obstacles) -> jnp.ndarray:
     qx = jnp.abs(rel[:, 0] * c + rel[:, 1] * s) - obstacles.width / 2
     qy = jnp.abs(rel[:, 0] * s - rel[:, 1] * c) - obstacles.height / 2
     q = jnp.stack([qx, qy], axis=-1)
-    outside = jnp.linalg.norm(jnp.maximum(q, 0.0), axis=-1)
+    outside = jnp.sqrt(jnp.sum(jnp.maximum(q, 0.0) ** 2, axis=-1) + eps)
     inside = jnp.minimum(jnp.maximum(qx, qy), 0.0)
     return outside + inside
 
@@ -63,14 +70,54 @@ def obstacle_distance(pos: jnp.ndarray, obstacles) -> jnp.ndarray:
 
 
 # ----------------------------------------------------------------------- margin
+def brake_distance(v_close, a_brake: float):
+    """Distance the ego needs to cancel a closing speed of ``v_close``.
+
+    ``v^2 / (2a)`` with ``a = u_max / mass``, the deceleration the ego alone can
+    produce along any axis.  Only the *ego* brakes: background traffic runs the
+    nominal controller and does not yield, so assuming a cooperative neighbour
+    would make the margin optimistic exactly where it matters.
+    """
+    return v_close ** 2 / (2.0 * float(a_brake))
+
+
 def raw_margins(agent_states: jnp.ndarray, obstacles, cfg: EgoObsConfig) -> jnp.ndarray:
-    """Un-normalized margin in metres, one per agent."""
+    """Un-normalized margin in metres, one per agent.
+
+    With ``cfg.brake_margin`` the clearance to every neighbour and obstacle is
+    charged its braking distance, ``d - 2r - v_close^2 / (2a)``, so ``g < 0``
+    means "can no longer stop before contact" rather than "already touching".
+    The zero level set is then a strict superset of gcbfplus' ``collision_mask``
+    -- which is the point: the certificate becomes one an agent can act on.
+    """
     pos = agent_states[:, :2]
     n = pos.shape[0]
-    dist = jnp.linalg.norm(pos[:, None, :] - pos[None, :, :], axis=-1)
-    dist = dist + jnp.eye(n) * BIG
-    g_agent = dist.min(axis=1) - 2.0 * cfg.car_radius
-    g_obs = obstacle_distance(pos, obstacles) - cfg.car_radius
+    rel_pos = pos[None, :, :] - pos[:, None, :]              # (i, j) -> p_j - p_i
+    dist = jnp.linalg.norm(rel_pos, axis=-1)
+
+    if not cfg.brake_margin:
+        g_agent = (dist + jnp.eye(n) * BIG).min(axis=1) - 2.0 * cfg.car_radius
+        g_obs = obstacle_distance(pos, obstacles) - cfg.car_radius
+        return jnp.minimum(g_agent, g_obs)
+
+    vel = agent_states[:, 2:4]
+    rel_vel = vel[None, :, :] - vel[:, None, :]
+    los = rel_pos / jnp.maximum(dist, 1e-6)[:, :, None]
+    v_close = jnp.maximum(-(rel_vel * los).sum(axis=-1), 0.0)
+    g_pair = dist - 2.0 * cfg.car_radius - brake_distance(v_close, cfg.a_brake)
+    g_agent = (g_pair + jnp.eye(n) * BIG).min(axis=1)
+
+    d_obs = obstacle_distance(pos, obstacles) - cfg.car_radius
+    if obstacles is None or obstacles.center.shape[0] == 0:
+        return jnp.minimum(g_agent, d_obs)
+    # the SDF gradient is the unit vector pointing *away* from the nearest
+    # obstacle surface -- the state-space analogue of the LiDAR bearing the
+    # sensed margin uses, so both sides charge the same braking distance.
+    away = jax.vmap(jax.grad(lambda p: rect_sdf(p, obstacles, eps=1e-12).min()))(pos)
+    away_norm = jnp.linalg.norm(away, axis=-1, keepdims=True)
+    away = jnp.where(away_norm > 1e-6, away / jnp.maximum(away_norm, 1e-6), 0.0)
+    v_close_obs = jnp.maximum(-(vel * away).sum(axis=-1), 0.0)
+    g_obs = d_obs - brake_distance(v_close_obs, cfg.a_brake)
     return jnp.minimum(g_agent, g_obs)
 
 
@@ -219,14 +266,34 @@ def margin_from_obs(obs: np.ndarray, cfg: EgoObsConfig) -> np.ndarray:
     """
     obs = np.atleast_2d(np.asarray(obs, dtype=np.float32))
     nb = obs[:, cfg.slice_neighbors].reshape(len(obs), cfg.k_neighbors, 5)
-    nb_d = np.linalg.norm(nb[:, :, 0:2], axis=-1) * cfg.r_sense
-    nb_d = np.where(nb[:, :, 4] > 0, nb_d, BIG).min(axis=1) - 2.0 * cfg.car_radius
+    nb_rel = nb[:, :, 0:2] * cfg.r_sense
+    nb_d = np.linalg.norm(nb_rel, axis=-1)
 
     li = obs[:, cfg.slice_lidar].reshape(len(obs), cfg.k_lidar, 3)
-    li_d = np.linalg.norm(li[:, :, 0:2], axis=-1) * cfg.r_sense
-    li_d = np.where(li[:, :, 2] > 0, li_d, BIG).min(axis=1) - cfg.car_radius
+    li_rel = li[:, :, 0:2] * cfg.r_sense
+    li_d = np.linalg.norm(li_rel, axis=-1)
 
-    g = np.minimum(nb_d, li_d)
+    if not cfg.brake_margin:
+        nb_g = np.where(nb[:, :, 4] > 0, nb_d, BIG).min(axis=1) - 2.0 * cfg.car_radius
+        li_g = np.where(li[:, :, 2] > 0, li_d, BIG).min(axis=1) - cfg.car_radius
+        g = np.minimum(nb_g, li_g)
+        return np.minimum(g, cfg.margin_cap) / cfg.margin_cap
+
+    # same braking charge as :func:`raw_margins`, from sensed quantities only
+    nb_los = nb_rel / np.maximum(nb_d, 1e-6)[..., None]
+    nb_vclose = np.maximum(-(nb[:, :, 2:4] * cfg.v_max * nb_los).sum(-1), 0.0)
+    nb_g = nb_d - 2.0 * cfg.car_radius - brake_distance(nb_vclose, cfg.a_brake)
+    nb_g = np.where(nb[:, :, 4] > 0, nb_g, BIG).min(axis=1)
+
+    # LiDAR returns are static world points, so the closing speed is the ego's
+    # own velocity projected onto the bearing of the hit
+    v_ego = obs[:, cfg.slice_ego_vel] * cfg.v_max
+    li_los = li_rel / np.maximum(li_d, 1e-6)[..., None]
+    li_vclose = np.maximum((v_ego[:, None, :] * li_los).sum(-1), 0.0)
+    li_g = li_d - cfg.car_radius - brake_distance(li_vclose, cfg.a_brake)
+    li_g = np.where(li[:, :, 2] > 0, li_g, BIG).min(axis=1)
+
+    g = np.minimum(nb_g, li_g)
     return np.minimum(g, cfg.margin_cap) / cfg.margin_cap
 
 
@@ -273,6 +340,35 @@ def predict_next_obs(obs: np.ndarray, action: np.ndarray, cfg: EgoObsConfig) -> 
     out[:, cfg.slice_lidar] = li.reshape(obs.shape[0], -1)
 
     return out[0] if single else out
+
+
+def rollout_margins(obs: np.ndarray, action: np.ndarray, cfg: EgoObsConfig,
+                    horizon: int = 1) -> tuple[np.ndarray, np.ndarray]:
+    """Advance ``obs`` ``horizon`` steps under a held ``action``; return
+    ``(min_h g(s_h), s_horizon)``.
+
+    The action is *held*, not recomputed: the ego cannot evaluate the nominal
+    controller at a future state without the goal, which is not in the
+    observation.  "If the nominal keeps doing what it is doing now" is the
+    question the gate is asking anyway.
+
+    ``horizon=1`` reproduces the single-step predictor exactly, so it is the
+    identity for every model trained and evaluated before this existed.
+
+    Pairs with :class:`~ma_safety_filter.filters.SafetyPPOValueFilter`: the
+    filter scores ``min( min_h g(s_h), V(s_H) )``, which is the ``H``-step
+    expansion of the same avoid operator the critic was trained under -- ``V``
+    already covers the tail from ``s_H`` on, so it is only needed at the end.
+    """
+    if horizon < 1:
+        raise ValueError(f"horizon must be >= 1, got {horizon}")
+    obs = np.atleast_2d(np.asarray(obs, dtype=np.float32))
+    g_min = None
+    for _ in range(int(horizon)):
+        obs = predict_next_obs(obs, action, cfg)
+        g = margin_from_obs(obs, cfg)
+        g_min = g if g_min is None else np.minimum(g_min, g)
+    return g_min, obs
 
 
 # ------------------------------------------------------------- nominal controller

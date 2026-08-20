@@ -1,0 +1,11 @@
+evaluating 6 jobs on 6 workers (jax=cpu, torch=cpu)
+2026-08-15 10:21:27.776 | DEBUG    | jaxproxqp.settings:default:62 - Using default settings for float32
+2026-08-15 10:21:27.873 | DEBUG    | jaxproxqp.settings:default:62 - Using default settings for float32
+2026-08-15 10:21:28.348 | DEBUG    | jaxproxqp.settings:default:62 - Using default settings for float32
+[n=  8]                gcbf+  safe 100.00%  finish  85.00%  success  85.00%  intervene   0.00%  cost 0.000
+[n= 16]                gcbf+  safe 100.00%  finish  71.88%  success  71.88%  intervene   0.00%  cost 0.000
+[n= 32]                gcbf+  safe  99.69%  finish  60.00%  success  60.00%  intervene   0.00%  cost 0.016
+[n=  8]             gcbf+_qp  safe  80.00%  finish  95.00%  success  77.50%  intervene  27.97%  cost 3.138
+[n= 16]             gcbf+_qp  safe  71.25%  finish  87.50%  success  63.75%  intervene  38.90%  cost 4.256
+[n= 32]             gcbf+_qp  safe  48.75%  finish  86.56%  success  46.56%  intervene  51.15%  cost 12.941
+wrote /mnt/c/Users/Ledeix/multiagent_safety/ma_safety/runs/results_baselines_qp.csv

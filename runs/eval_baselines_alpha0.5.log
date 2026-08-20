@@ -1,0 +1,14 @@
+evaluating 6 jobs on 6 workers (jax=cpu, torch=cpu)
+2026-08-15 10:27:13.112 | DEBUG    | jaxproxqp.settings:default:62 - Using default settings for float32
+2026-08-15 10:27:13.182 | DEBUG    | jaxproxqp.settings:default:62 - Using default settings for float32
+2026-08-15 10:27:13.240 | DEBUG    | jaxproxqp.settings:default:62 - Using default settings for float32
+2026-08-15 10:27:13.264 | DEBUG    | jaxproxqp.settings:default:62 - Using default settings for float32
+2026-08-15 10:27:13.730 | DEBUG    | jaxproxqp.settings:default:62 - Using default settings for float32
+2026-08-15 10:27:13.797 | DEBUG    | jaxproxqp.settings:default:62 - Using default settings for float32
+[n=  8]        dec_share_cbf  safe 100.00%  finish  56.25%  success  56.25%  intervene  67.72%  cost 0.000
+[n=  8]      centralized_cbf  safe 100.00%  finish  52.50%  success  52.50%  intervene  76.27%  cost 0.000
+[n= 16]        dec_share_cbf  safe 100.00%  finish  48.75%  success  48.75%  intervene  76.67%  cost 0.000
+[n= 32]        dec_share_cbf  safe  98.12%  finish  43.44%  success  42.50%  intervene  83.20%  cost 0.184
+[n= 16]      centralized_cbf  safe 100.00%  finish  46.25%  success  46.25%  intervene  84.91%  cost 0.000
+[n= 32]      centralized_cbf  safe  99.69%  finish  44.38%  success  44.06%  intervene  87.35%  cost 0.044
+wrote /mnt/c/Users/Ledeix/multiagent_safety/ma_safety/runs/results_baselines_alpha0.5.csv

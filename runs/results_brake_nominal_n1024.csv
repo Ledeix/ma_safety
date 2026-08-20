@@ -1,0 +1,2 @@
+method,num_agents,area_size,n_obs,safe_rate,safe_rate_std,finish_rate,finish_rate_std,success_rate,success_rate_std,reward,cost,intervention_rate,n_episodes
+nominal,1024,32.0,8,0.015625,0.0027621358640099515,0.9986979166666666,0.0004603559773349919,0.015625,0.0027621358640099515,0.0,48.367838541666664,0.0,3

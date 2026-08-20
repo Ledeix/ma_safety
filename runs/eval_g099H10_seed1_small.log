@@ -1,0 +1,14 @@
+evaluating 12 jobs on 12 workers (jax=cpu, torch=cpu)
+[n=  8] safety_ppo(eps=0.2,H=10)  safe  97.50%  finish  88.75%  success  86.25%  intervene   3.96%  cost 0.087
+[n=  8] safety_ppo(eps=0.1,H=10)  safe  98.75%  finish  87.50%  success  86.25%  intervene   3.96%  cost 0.075
+[n=  8] safety_ppo(eps=0,H=10)  safe  96.25%  finish  87.50%  success  83.75%  intervene   4.11%  cost 0.125
+[n=  8] safety_ppo(eps=0.4,H=10)  safe  97.50%  finish  85.00%  success  82.50%  intervene   6.09%  cost 0.438
+[n= 16] safety_ppo(eps=0,H=10)  safe  89.38%  finish  86.25%  success  78.75%  intervene   5.07%  cost 1.744
+[n= 16] safety_ppo(eps=0.2,H=10)  safe  96.25%  finish  85.00%  success  82.50%  intervene   6.19%  cost 1.087
+[n= 16] safety_ppo(eps=0.4,H=10)  safe  91.25%  finish  80.00%  success  74.38%  intervene   9.26%  cost 1.044
+[n= 16] safety_ppo(eps=0.1,H=10)  safe  93.75%  finish  83.12%  success  78.75%  intervene   6.61%  cost 0.731
+[n= 32] safety_ppo(eps=0.1,H=10)  safe  88.12%  finish  76.88%  success  70.00%  intervene  11.23%  cost 3.850
+[n= 32] safety_ppo(eps=0.2,H=10)  safe  85.94%  finish  78.75%  success  70.00%  intervene  12.54%  cost 3.612
+[n= 32] safety_ppo(eps=0.4,H=10)  safe  88.75%  finish  71.25%  success  65.00%  intervene  15.84%  cost 3.172
+[n= 32] safety_ppo(eps=0,H=10)  safe  85.00%  finish  81.25%  success  72.19%  intervene   9.48%  cost 2.775
+wrote /mnt/c/Users/Ledeix/multiagent_safety/ma_safety/runs/results_g099H10_seed1_small.csv

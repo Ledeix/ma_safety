@@ -1,0 +1,11 @@
+evaluating 3 jobs on 2 workers (jax=gpu, torch=cuda)
+/home/ledeix/workspace/miniconda3/envs/masafety/lib/python3.12/site-packages/stable_baselines3/common/on_policy_algorithm.py:150: UserWarning: You are trying to run SafetyPPO1P on the GPU, but it is primarily intended to run on the CPU when not using a CNN policy (you are using ActorCriticPolicy which should be a MlpPolicy). See https://github.com/DLR-RM/stable-baselines3/issues/1245 for more info. You can pass `device='cpu'` or `export CUDA_VISIBLE_DEVICES=` to force using the CPU.Note: The model will train, but the GPU utilization will be poor and the training might take longer than on CPU.
+  warnings.warn(
+/home/ledeix/workspace/miniconda3/envs/masafety/lib/python3.12/site-packages/stable_baselines3/common/on_policy_algorithm.py:150: UserWarning: You are trying to run SafetyPPO1P on the GPU, but it is primarily intended to run on the CPU when not using a CNN policy (you are using ActorCriticPolicy which should be a MlpPolicy). See https://github.com/DLR-RM/stable-baselines3/issues/1245 for more info. You can pass `device='cpu'` or `export CUDA_VISIBLE_DEVICES=` to force using the CPU.Note: The model will train, but the GPU utilization will be poor and the training might take longer than on CPU.
+  warnings.warn(
+[n=1024] safety_ppo(eps=0.6,H=10)  safe  87.83%  finish  92.94%  success  82.32%  intervene  13.58%  cost 2.424
+/home/ledeix/workspace/miniconda3/envs/masafety/lib/python3.12/site-packages/stable_baselines3/common/on_policy_algorithm.py:150: UserWarning: You are trying to run SafetyPPO1P on the GPU, but it is primarily intended to run on the CPU when not using a CNN policy (you are using ActorCriticPolicy which should be a MlpPolicy). See https://github.com/DLR-RM/stable-baselines3/issues/1245 for more info. You can pass `device='cpu'` or `export CUDA_VISIBLE_DEVICES=` to force using the CPU.Note: The model will train, but the GPU utilization will be poor and the training might take longer than on CPU.
+  warnings.warn(
+[n=1024] safety_ppo(eps=0.4,H=10)  safe  79.46%  finish  96.22%  success  76.82%  intervene   9.34%  cost 5.331
+[n=1024] safety_ppo(eps=0.8,H=10)  safe  98.93%  finish  71.45%  success  70.87%  intervene  26.66%  cost 0.256
+wrote /mnt/c/Users/Ledeix/multiagent_safety/ma_safety/runs/results_brakeH10_seed1_n1024_fill.csv

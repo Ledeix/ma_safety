@@ -1,0 +1,8 @@
+evaluating 6 jobs on 6 workers (jax=cpu, torch=cpu)
+[n=  8]              nominal  safe  53.75%  finish  96.25%  success  53.75%  intervene   0.00%  cost 9.688
+[n= 16]              nominal  safe  41.88%  finish  93.12%  success  41.25%  intervene   0.00%  cost 12.688
+[n= 32]              nominal  safe  22.19%  finish  93.75%  success  21.88%  intervene   0.00%  cost 16.950
+[n=  8]                gcbf+  safe 100.00%  finish  85.00%  success  85.00%  intervene   0.00%  cost 0.000
+[n= 16]                gcbf+  safe 100.00%  finish  71.88%  success  71.88%  intervene   0.00%  cost 0.000
+[n= 32]                gcbf+  safe  99.69%  finish  60.00%  success  60.00%  intervene   0.00%  cost 0.016
+wrote /mnt/c/Users/Ledeix/multiagent_safety/ma_safety/runs/results_brake_baselines_small.csv

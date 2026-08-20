@@ -187,8 +187,9 @@ def load_safety_ppo(ppo_path: str, device: str = "auto"):
         if int(np.__version__.split(".")[0]) < 2:
             raise ModuleNotFoundError(
                 "checkpoint metadata was serialized with NumPy 2")
-        from safety_sb3 import SafetyPPO1P
-        model = SafetyPPO1P.load(str(model_file), device=device)
+        from safety_sb3 import ReachAvoidPPO1P, SafetyPPO1P
+        Learner = ReachAvoidPPO1P if scenario.reach_avoid else SafetyPPO1P
+        model = Learner.load(str(model_file), device=device)
     except (ModuleNotFoundError, SystemError) as exc:
         # Portable inference fallback. SB3's JSON metadata contains cloudpickle
         # objects tied to the training Python/NumPy build; the actual policy
@@ -277,16 +278,19 @@ def build_controller(spec, env, args, ppo_bundle=None, algo_cache=None):
         # eps_engage passes it (the filter clamps release >= engage).
         release = (eps + AUTO_RELEASE_BAND if args.eps_release == "auto"
                    else float(args.eps_release))
+        horizon = int(getattr(args, "filter_horizon", 1))
         f = SafetyPPOValueFilter(model, env, scenario.obs_cfg, env.num_agents,
                                  eps_engage=eps, eps_release=release,
                                  mode=args.filter_mode,
                                  residual=scenario.residual_action,
                                  residual_gain=scenario.residual_gain,
                                  neighbor_selection=args.neighbor_selection,
-                                 neighbor_risk_horizon=args.neighbor_risk_horizon)
+                                 neighbor_risk_horizon=args.neighbor_risk_horizon,
+                                 horizon=horizon)
         f.obs_rms = obs_rms
-        if len(args.eps_engage) > 1:
-            f.name = f"safety_ppo(eps={eps:g})"
+        if len(args.eps_engage) > 1 or horizon != 1:
+            tag = f"eps={eps:g}" + (f",H={horizon}" if horizon != 1 else "")
+            f.name = f"safety_ppo({tag})"
         return f
     raise ValueError(f"unknown method {method!r}")
 
@@ -383,6 +387,12 @@ def build_parser() -> argparse.ArgumentParser:
                    help=f"release threshold (hysteresis).  'auto' (default) uses "
                         f"eps_engage + {AUTO_RELEASE_BAND}, keeping the band the "
                         f"same width across an eps sweep; a number fixes it")
+    p.add_argument("--filter-horizon", type=int, default=1,
+                   help="steps the lookahead rolls forward under the held "
+                        "nominal action; the filter engages on "
+                        "min(min_h g(s_h), V(s_H)). 1 = the original one-step "
+                        "rule. Longer buys warning time at the price of "
+                        "constant-velocity extrapolation error on neighbours")
     p.add_argument("--filter-mode", type=str, default="lookahead",
                    choices=["lookahead", "value"])
     p.add_argument("--neighbor-selection", type=str, default="nearest",

@@ -5,7 +5,9 @@ gcbfplus: the margin's zero level set, the nominal controller, the observation's
 independence from team size, the one-step predictor the filter gates on, and the
 SB3 contract the safety backup relies on.
 """
+import dataclasses
 import functools as ft
+import json
 
 import jax
 import jax.numpy as jnp
@@ -42,7 +44,12 @@ def _single(tree, i=0):
 
 # ---------------------------------------------------------------- the margin
 def test_margin_zero_level_set_matches_gcbfplus_collision_mask():
-    """g(s) < 0 must mean exactly what gcbfplus calls a collision."""
+    """g(s) < 0 must mean exactly what gcbfplus calls a collision.
+
+    Holds for the default distance margin.  ``brake_margin`` deliberately breaks
+    it (its failure set is "cannot stop in time", a strict superset) -- see
+    :func:`test_brake_margin_is_a_superset_of_the_collision_set`.
+    """
     sc, w, st = _world_and_state(seed=3)
     env = w.env
     rng = np.random.default_rng(0)
@@ -59,6 +66,113 @@ def test_margin_zero_level_set_matches_gcbfplus_collision_mask():
             graph = env.get_graph(env.EnvState(agent, state.goal, state.obstacle))
             collision = np.asarray(env.collision_mask(graph))
             np.testing.assert_array_equal(np.asarray(g) < 0.0, collision)
+
+
+def _brake_cfg(cfg, **kw):
+    return dataclasses.replace(cfg, brake_margin=True, **kw)
+
+
+def test_brake_margin_reduces_to_the_distance_margin_at_rest():
+    """With every agent stopped there is nothing to brake for, so the two
+    margins must agree exactly -- the braking term is a pure velocity charge."""
+    sc, w, st = _world_and_state(seed=5, area=1.5, n_obs=4)
+    for i in range(sc.n_worlds):
+        state = _single(st, i)
+        agent = state.agent.at[:, 2:4].set(0.0)          # freeze every velocity
+        g_dist = O.raw_margins(agent, state.obstacle, sc.obs_cfg)
+        g_brake = O.raw_margins(agent, state.obstacle, _brake_cfg(sc.obs_cfg))
+        np.testing.assert_allclose(np.asarray(g_brake), np.asarray(g_dist),
+                                   atol=1e-6)
+
+
+def test_brake_margin_is_a_superset_of_the_collision_set():
+    """Moving agents: the braking margin is never looser than the distance one,
+    so ``g_brake < 0`` covers every gcbfplus collision and then some."""
+    sc, w, st = _world_and_state(seed=7, area=1.5, n_obs=4)
+    env = w.env
+    # give everyone a velocity, then compare on the moving state
+    st, _, _, _, _ = w.step_full(st, jnp.ones((sc.n_worlds, sc.num_agents, 2)))
+    for i in range(sc.n_worlds):
+        state = _single(st, i)
+        g_dist = np.asarray(O.raw_margins(state.agent, state.obstacle, sc.obs_cfg))
+        g_brake = np.asarray(
+            O.raw_margins(state.agent, state.obstacle, _brake_cfg(sc.obs_cfg)))
+        assert np.all(g_brake <= g_dist + 1e-6)
+        graph = env.get_graph(env.EnvState(state.agent, state.goal, state.obstacle))
+        collision = np.asarray(env.collision_mask(graph))
+        assert np.all((g_brake < 0.0) | ~collision)      # collisions still fail
+
+
+def test_brake_margin_charges_exactly_the_braking_distance():
+    """Two agents closing head-on: g must be d - 2r - v_close^2/(2a)."""
+    cfg = _brake_cfg(EgoObsConfig(margin_cap=0.1))
+    v = 0.3
+    agent = jnp.asarray([[0.0, 0.0, v, 0.0],
+                         [0.5, 0.0, -v, 0.0]], dtype=jnp.float32)
+    g = np.asarray(O.raw_margins(agent, None, cfg))
+    expected = 0.5 - 2 * cfg.car_radius - (2 * v) ** 2 / (2 * cfg.a_brake)
+    np.testing.assert_allclose(g, [expected, expected], atol=1e-6)
+    # opening at the same speed costs nothing
+    away = agent.at[:, 2].set(jnp.asarray([-v, v]))
+    np.testing.assert_allclose(np.asarray(O.raw_margins(away, None, cfg)),
+                               [0.5 - 2 * cfg.car_radius] * 2, atol=1e-6)
+
+
+def test_brake_margin_from_obs_agrees_with_the_world_margin():
+    """Same invariant as the distance margin: sensed may be looser, never
+    tighter -- now with the braking term on both sides."""
+    sc, w, st = _world_and_state(seed=13, area=1.5, n_obs=4)
+    cfg = _brake_cfg(sc.obs_cfg)
+    st, _, _, _, _ = w.step_full(st, jnp.ones((sc.n_worlds, sc.num_agents, 2)))
+    for i in range(sc.n_worlds):
+        state = _single(st, i)
+        obs = np.asarray(O.ego_observations(state.agent, state.obstacle, cfg))
+        g_true = np.asarray(O.safety_margins(state.agent, state.obstacle, cfg))
+        g_sensed = O.margin_from_obs(obs, cfg)
+        assert np.all(g_sensed >= g_true - 1e-4)
+
+
+def test_brake_margin_is_finite_for_an_agent_inside_an_obstacle():
+    """The braking direction is an SDF gradient, and ``norm`` is not
+    differentiable at the origin -- which is exactly "the agent is inside the
+    rectangle".  A NaN there would ride the margin onto the reward channel."""
+    sc, w, st = _world_and_state(seed=17, area=1.5, n_obs=4)
+    cfg = _brake_cfg(sc.obs_cfg)
+    state = _single(st, 0)
+    inside = state.obstacle.center[0]                  # dead centre of a rectangle
+    agent = state.agent.at[0, :2].set(inside).at[0, 2:4].set(jnp.asarray([0.4, 0.3]))
+    g = np.asarray(O.raw_margins(agent, state.obstacle, cfg))
+    assert np.all(np.isfinite(g))
+    assert g[0] < 0.0                                  # and it is still a failure
+
+
+def test_brake_margin_round_trips_through_scenario_json(tmp_path):
+    sc = _scenario()
+    sc = dataclasses.replace(sc, obs_cfg=_brake_cfg(sc.obs_cfg, brake_accel=7.5))
+    sc.to_json(tmp_path / "scenario.json")
+    back = Scenario.from_json(tmp_path / "scenario.json")
+    assert back.obs_cfg.brake_margin is True
+    assert back.obs_cfg.a_brake == 7.5
+    # a scenario written before the flag existed still loads, with it off
+    raw = json.loads((tmp_path / "scenario.json").read_text())
+    raw["obs_cfg"].pop("brake_margin")
+    raw["obs_cfg"].pop("brake_accel")
+    (tmp_path / "old.json").write_text(json.dumps(raw))
+    assert Scenario.from_json(tmp_path / "old.json").obs_cfg.brake_margin is False
+
+
+def test_scenario_json_tolerates_fields_this_version_dropped(tmp_path):
+    """A run written by a since-revised version must stay evaluable: its model is
+    still loadable, so an unknown contract field is a warning, not a crash."""
+    sc = _scenario()
+    sc.to_json(tmp_path / "scenario.json")
+    raw = json.loads((tmp_path / "scenario.json").read_text())
+    raw["reach_clip"] = 1.0                     # a field that no longer exists
+    raw["obs_cfg"]["gone_too"] = 7
+    (tmp_path / "future.json").write_text(json.dumps(raw))
+    with pytest.warns(RuntimeWarning, match="reach_clip"):
+        back = Scenario.from_json(tmp_path / "future.json")
+    assert back.num_agents == sc.num_agents
 
 
 def test_margin_is_capped_and_normalized():
@@ -190,6 +304,54 @@ def test_predict_next_obs_is_exact_for_the_ego_and_neighbours():
     np.testing.assert_allclose(nb_p[:, :, :4][same], nb_t[:, :, :4][same], atol=2e-3)
 
 
+def test_rollout_margins_horizon_1_is_the_original_single_step_rule():
+    """Every model trained before the horizon existed is gated at H=1, so H=1
+    must stay bit-identical to predict_next_obs + margin_from_obs."""
+    sc, w, st = _world_and_state(seed=23, area=1.5, n_obs=4)
+    cfg = sc.obs_cfg
+    obs, _, _ = w.observe(st)
+    obs = np.asarray(obs).reshape(-1, cfg.dim)
+    act = np.zeros((len(obs), 2), np.float32)
+
+    g_min, obs_last = O.rollout_margins(obs, act, cfg, horizon=1)
+    obs_next = O.predict_next_obs(obs, act, cfg)
+    np.testing.assert_array_equal(obs_last, obs_next)
+    np.testing.assert_array_equal(g_min, O.margin_from_obs(obs_next, cfg))
+
+
+def test_rollout_margins_sees_a_conflict_the_one_step_rule_misses():
+    """Two agents closing head-on from outside the margin: at H=1 the margin is
+    still saturated, and only a longer horizon reports the dip."""
+    cfg = EgoObsConfig(margin_cap=0.1)
+    # one neighbour 0.30 m ahead closing at 0.5 m/s (both doing 0.25 m/s).
+    # Contact (0.1 m) is ~13 steps of dt=0.03 away and the margin, capped at
+    # 0.1 m, is still saturated at g = 1 for the first ~7.
+    obs = np.zeros((1, cfg.dim), np.float32)
+    obs[0, cfg.slice_ego_vel] = [0.25 / cfg.v_max, 0.0]
+    nb = np.asarray(O.empty_neighbor_slots(cfg), np.float32).copy()
+    nb[0] = [0.30 / cfg.r_sense, 0.0, -0.5 / cfg.v_max, 0.0, 1.0]
+    obs[0, cfg.slice_neighbors] = nb.reshape(-1)
+    li = np.zeros((cfg.k_lidar, 3), np.float32)
+    li[:, 0:2] = cfg.pad_far                      # no LiDAR return in range
+    obs[0, cfg.slice_lidar] = li.reshape(-1)
+    act = np.zeros((1, 2), np.float32)
+
+    g1, _ = O.rollout_margins(obs, act, cfg, horizon=1)
+    g10, _ = O.rollout_margins(obs, act, cfg, horizon=10)
+    g20, _ = O.rollout_margins(obs, act, cfg, horizon=20)
+    assert g1[0] == pytest.approx(1.0, abs=1e-6)      # nothing to see yet
+    assert g10[0] < g1[0]                              # the dip shows up
+    assert g20[0] < 0.0                                # and becomes a collision
+    # the horizon minimum is monotone non-increasing in H, by construction
+    assert g20[0] <= g10[0] <= g1[0]
+
+
+def test_rollout_margins_rejects_a_zero_horizon():
+    with pytest.raises(ValueError):
+        O.rollout_margins(np.zeros((1, EgoObsConfig().dim), np.float32),
+                          np.zeros((1, 2), np.float32), EgoObsConfig(), horizon=0)
+
+
 def test_predict_next_obs_tracks_a_real_accelerating_step():
     """Same, but with a non-zero ego action: the ego velocity must be exact."""
     sc = _scenario(num_agents=8, n_ego=8, n_worlds=2, area=1.5, n_obs=4)
@@ -231,6 +393,63 @@ def test_vec_env_follows_the_sb3_safety_contract():
             if not info["TimeLimit.truncated"]:
                 assert rew[i] < 0.0
     assert seen_done, "no episode terminated in 200 steps; check the margin"
+
+
+def _reach_scenario(**kw):
+    sc = _scenario(**kw)
+    return dataclasses.replace(sc, reach_avoid=True)
+
+
+def test_reach_avoid_env_emits_l_x_every_step():
+    """ReachAvoidRolloutBuffer reads info["l_x"] on every add(), not just on
+    terminal steps -- a missing key silently becomes l = 0.0, which reads as
+    "at the goal"."""
+    sc = _reach_scenario(num_agents=8, n_ego=4, n_worlds=3, area=1.5, n_obs=2)
+    venv = MultiAgentSafetyVecEnv(sc, seed=5)
+    venv.reset()
+    for _ in range(4):
+        _, _, _, infos = venv.step(np.zeros((venv.num_envs, 2), np.float32))
+        assert all("l_x" in i for i in infos)
+        assert all(np.isfinite(i["l_x"]) for i in infos)
+        # l is capped like g: at most 1 (at the goal), never below -reach_clip
+        assert all(-1.0 - 1e-6 <= i["l_x"] <= 1.0 + 1e-6 for i in infos)
+
+
+def test_reach_avoid_l_matches_the_finish_test():
+    """``l >= 0`` must mean exactly what ``finish_rate`` means, or the learner is
+    certifying a different goal than the metric reports."""
+    sc = _reach_scenario(num_agents=8, n_ego=8, n_worlds=2, area=1.5, n_obs=2)
+    venv = MultiAgentSafetyVecEnv(sc, seed=6)
+    venv.reset()
+    state = venv._state
+    l_x = venv._target_margins(state)
+    d = np.linalg.norm(np.asarray(state.agent[:, : sc.n_ego, :2])
+                       - np.asarray(state.goal[:, : sc.n_ego, :2]), axis=-1)
+    reached = np.asarray(venv.world._finish_one(_single(state, 0)))[: sc.n_ego]
+    np.testing.assert_array_equal(l_x[0] >= 0.0, reached)
+    # and the raw quantity is the capped, normalized 2r - dist
+    r, scale = sc.obs_cfg.car_radius, sc.area_size
+    expect = np.clip((2 * r - d) / scale, -1.0, 1.0)
+    np.testing.assert_allclose(l_x, expect, atol=1e-6)
+
+
+def test_reach_avoid_terminates_on_reaching_the_goal():
+    """Reaching the goal is a terminal success under reach-avoid (and merely a
+    new goal under avoid), and it must NOT be counted as a collision."""
+    sc = _reach_scenario(num_agents=8, n_ego=4, n_worlds=2, area=1.5, n_obs=2)
+    venv = MultiAgentSafetyVecEnv(sc, seed=7)
+    venv.reset()
+    # teleport every ego on top of its goal, leaving velocities alone
+    st = venv._state
+    venv._state = st._replace(
+        agent=st.agent.at[:, : sc.n_ego, :2].set(st.goal[:, : sc.n_ego, :2]))
+    _, rewards, dones, infos = venv.step(np.zeros((venv.num_envs, 2), np.float32))
+    assert all(i["l_x"] >= 0.0 for i in infos)
+    assert dones.all()                                  # reaching ends the episode
+    # ...and the collision flag still means g < 0 only, so a success at the goal
+    # is not booked as a crash (the teleport can leave an ego touching someone)
+    for r, i in zip(rewards, infos):
+        assert i["collision"] == bool(r < 0.0)
 
 
 def test_vec_env_respawns_only_the_agent_that_failed():

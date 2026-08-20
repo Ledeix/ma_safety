@@ -1,0 +1,23 @@
+evaluating 21 jobs on 12 workers (jax=cpu, torch=cpu)
+[n=  8] safety_ppo(eps=0.6,H=10)  safe  81.25%  finish   5.00%  success   5.00%  intervene 100.00%  cost 9.675
+[n=  8] safety_ppo(eps=0.3,H=10)  safe  81.25%  finish   5.00%  success   5.00%  intervene 100.00%  cost 9.675
+[n=  8] safety_ppo(eps=0.2,H=10)  safe  81.25%  finish   5.00%  success   5.00%  intervene 100.00%  cost 9.675
+[n=  8] safety_ppo(eps=0.1,H=10)  safe  81.25%  finish   5.00%  success   5.00%  intervene 100.00%  cost 9.675
+[n=  8] safety_ppo(eps=0.8,H=10)  safe  81.25%  finish   5.00%  success   5.00%  intervene 100.00%  cost 9.675
+[n=  8] safety_ppo(eps=0.4,H=10)  safe  81.25%  finish   5.00%  success   5.00%  intervene 100.00%  cost 9.675
+[n=  8] safety_ppo(eps=0,H=10)  safe  81.25%  finish   5.00%  success   5.00%  intervene 100.00%  cost 9.675
+[n= 16] safety_ppo(eps=0.2,H=10)  safe  70.00%  finish   5.00%  success   4.38%  intervene 100.00%  cost 20.625
+[n= 16] safety_ppo(eps=0.1,H=10)  safe  70.00%  finish   5.00%  success   4.38%  intervene 100.00%  cost 20.625
+[n= 16] safety_ppo(eps=0.4,H=10)  safe  70.00%  finish   5.00%  success   4.38%  intervene 100.00%  cost 20.625
+[n= 16] safety_ppo(eps=0.3,H=10)  safe  70.00%  finish   5.00%  success   4.38%  intervene 100.00%  cost 20.625
+[n= 16] safety_ppo(eps=0,H=10)  safe  70.00%  finish   5.00%  success   4.38%  intervene 100.00%  cost 20.625
+[n= 32] safety_ppo(eps=0,H=10)  safe  60.31%  finish   2.81%  success   1.88%  intervene  99.99%  cost 39.138
+[n= 32] safety_ppo(eps=0.8,H=10)  safe  61.25%  finish   2.81%  success   1.88%  intervene 100.00%  cost 39.953
+[n= 16] safety_ppo(eps=0.6,H=10)  safe  70.00%  finish   5.00%  success   4.38%  intervene 100.00%  cost 20.625
+[n= 32] safety_ppo(eps=0.6,H=10)  safe  61.25%  finish   2.81%  success   1.88%  intervene 100.00%  cost 39.953
+[n= 16] safety_ppo(eps=0.8,H=10)  safe  70.00%  finish   5.00%  success   4.38%  intervene 100.00%  cost 20.625
+[n= 32] safety_ppo(eps=0.4,H=10)  safe  61.25%  finish   2.81%  success   1.88%  intervene 100.00%  cost 39.953
+[n= 32] safety_ppo(eps=0.3,H=10)  safe  61.25%  finish   2.81%  success   1.88%  intervene 100.00%  cost 38.513
+[n= 32] safety_ppo(eps=0.1,H=10)  safe  60.62%  finish   2.81%  success   1.88%  intervene 100.00%  cost 38.781
+[n= 32] safety_ppo(eps=0.2,H=10)  safe  61.25%  finish   2.81%  success   1.88%  intervene 100.00%  cost 38.513
+wrote /mnt/c/Users/Ledeix/multiagent_safety/ma_safety/runs/results_ra_g099H10_seed1_small.csv

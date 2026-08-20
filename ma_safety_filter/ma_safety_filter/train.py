@@ -33,7 +33,9 @@ def build_scenario(args) -> Scenario:
                                observe_all_neighbors=args.observe_all_neighbors,
                                neighbor_clip=args.neighbor_clip,
                                pad_mode=args.pad_mode,
-                               sense_radius=args.sense_radius)
+                               sense_radius=args.sense_radius,
+                               brake_margin=args.brake_margin,
+                               brake_accel=args.brake_accel)
     if args.k_neighbors + 1 != args.num_agents:
         print(f"note: training with {args.num_agents} agents but k_neighbors="
               f"{args.k_neighbors}; each ego sees its {args.k_neighbors} nearest.")
@@ -41,7 +43,9 @@ def build_scenario(args) -> Scenario:
                     n_worlds=args.n_worlds, area_size=args.area_size,
                     n_obs=args.obs, max_step=args.max_step, dt=float(probe.dt),
                     residual_action=args.residual_action,
-                    residual_gain=args.residual_gain, obs_cfg=obs_cfg)
+                    residual_gain=args.residual_gain,
+                    reach_avoid=args.reach_avoid, reach_scale=args.reach_scale,
+                    obs_cfg=obs_cfg)
 
 
 def main():
@@ -80,6 +84,29 @@ def main():
                         "puts every one at (pad_far, pad_far) at rest; "
                         "'receding_ego' spreads them around the ego and has "
                         "them recede at v_max (see EgoObsConfig)")
+    p.add_argument("--reach-avoid", action="store_true",
+                   help="train the reach-avoid value instead of the avoid one: "
+                        "V = (1-g)*min(l,g) + g*min(g, max(l, V')). Adds the "
+                        "target margin l(s) (>=0 at the goal) on info['l_x'] and "
+                        "makes reaching the goal a terminal success. The avoid "
+                        "objective has no goal term at all, so its optimal policy "
+                        "is to flee")
+    p.add_argument("--reach-scale", type=float, default=None,
+                   help="metres l is normalized by before clipping to [-1, 1]; "
+                        "default = --area-size. Must NOT be margin_cap: the goal "
+                        "is metres away while a collision happens at 0.1 m, so "
+                        "sharing a normalizer pins l at the clip in ~97%% of "
+                        "states and collapses the critic to a constant")
+    p.add_argument("--brake-margin", action="store_true",
+                   help="charge every clearance its braking distance: "
+                        "g = d - 2r - v_close^2/(2a) instead of g = d - 2r, so "
+                        "g < 0 means 'cannot stop in time' rather than "
+                        "'already touching'. The zero level set is then a strict "
+                        "superset of gcbfplus' collision_mask (the metrics are "
+                        "unaffected -- they read collision_mask directly)")
+    p.add_argument("--brake-accel", type=float, default=None,
+                   help="deceleration assumed by --brake-margin, m/s^2; "
+                        "default u_max/mass = 10")
     p.add_argument("--residual-gain", type=float, default=1.0,
                    help="u = clip(u_ref + gain * a); GCBF+ uses 2")
     p.add_argument("--residual-action", action="store_true",
@@ -134,7 +161,7 @@ def main():
 
     import numpy as np
     from stable_baselines3.common.callbacks import CheckpointCallback
-    from safety_sb3 import SafetyPPO1P
+    from safety_sb3 import ReachAvoidPPO1P, SafetyPPO1P
 
     from .callbacks import FilterEvalCallback, TrainStatsCallback
     from .vec_env import MultiAgentSafetyVecEnv
@@ -151,7 +178,12 @@ def main():
           f"({scenario.n_worlds} worlds x {scenario.n_ego} learners, "
           f"{scenario.num_agents} agents each), obs dim {scenario.obs_cfg.dim}")
 
-    model = SafetyPPO1P(
+    # the two learners differ by one line -- the Bellman backup -- which is the
+    # whole point of the library's Mode x Players split
+    Learner = ReachAvoidPPO1P if scenario.reach_avoid else SafetyPPO1P
+    print(f"learner: {Learner.__name__}"
+          + (f"  (l_x from the env, terminal_type='all')" if scenario.reach_avoid else ""))
+    model = Learner(
         "MlpPolicy", venv,
         learning_rate=args.lr,
         n_steps=args.n_steps,

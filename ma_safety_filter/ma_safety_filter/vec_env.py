@@ -52,6 +52,9 @@ class MultiAgentSafetyVecEnv(VecEnv):
         self.n_agents = scenario.num_agents
         self.max_step = scenario.max_step
         self.background_action_fn = background_action_fn
+        self.reach_avoid = bool(scenario.reach_avoid)
+        self.reach_scale = float(scenario.reach_scale if scenario.reach_scale
+                                 else scenario.area_size)
 
         obs_space = spaces.Box(-np.inf, np.inf, (self.cfg.dim,), dtype=np.float32)
         act_space = spaces.Box(-1.0, 1.0, (self.world.action_dim,), dtype=np.float32)
@@ -72,6 +75,22 @@ class MultiAgentSafetyVecEnv(VecEnv):
     def _next_keys(self, n: int):
         self._key, sub = jr.split(self._key)
         return jr.split(sub, n)
+
+    def _target_margins(self, state) -> np.ndarray:
+        """``l(s)`` for the ego agents, ``>= 0`` iff the ego is at its goal.
+
+        ``l = clip((2r - ||p - p_goal||) / reach_scale, -1, 1)``.  The scale is
+        the arena, not ``margin_cap`` -- see :attr:`Scenario.reach_scale` for
+        what happens when the two share a normalizer.  The "at the goal" test is
+        bit-identical to :meth:`MultiWorld._finish_one` (``dist < 2 *
+        car_radius``), which is also what the deployment metric ``finish_rate``
+        uses, so the learner certifies the goal the metric reports.
+        """
+        pos = to_numpy(state.agent[:, : self.n_ego, :2])
+        goal = to_numpy(state.goal[:, : self.n_ego, :2])
+        d = np.linalg.norm(pos - goal, axis=-1)
+        l_raw = 2.0 * self.cfg.car_radius - d
+        return np.clip(l_raw / self.reach_scale, -1.0, 1.0)
 
     def _ego_obs(self) -> np.ndarray:
         return np.asarray(self._obs[:, : self.n_ego].reshape(self.num_envs, -1),
@@ -110,7 +129,16 @@ class MultiAgentSafetyVecEnv(VecEnv):
         self._ep_ret += rewards
         self._ep_min_g = np.minimum(self._ep_min_g, rewards)
 
-        terminated = rewards < 0.0
+        # target margin l(s) >= 0 iff at the goal, on g's scale and clipped the
+        # same way, so min/max between the two are meaningful (reach-avoid only)
+        l_x = self._target_margins(state) if self.reach_avoid else None
+
+        collided = rewards < 0.0            # what the collision stat means
+        terminated = collided
+        if self.reach_avoid:
+            # reaching the goal ends the episode as a success, rather than being
+            # handed a fresh goal: that is the reach-avoid terminal condition
+            terminated = np.logical_or(terminated, finish[:, : self.n_ego])
         truncated = np.logical_and(~terminated, self._ep_len >= self.max_step)
         dones = np.logical_or(terminated, truncated)
 
@@ -125,6 +153,10 @@ class MultiAgentSafetyVecEnv(VecEnv):
         for w in range(self.n_worlds):
             for e in range(self.n_ego):
                 info: dict[str, Any] = {}
+                if l_x is not None:
+                    # every step, not just terminal ones: ReachAvoidRolloutBuffer
+                    # reads info["l_x"] on each add()
+                    info["l_x"] = float(l_x[w, e])
                 if dones[w, e]:
                     info["terminal_observation"] = terminal_obs[w, e].astype(np.float32)
                     info["TimeLimit.truncated"] = bool(truncated[w, e])
@@ -133,8 +165,8 @@ class MultiAgentSafetyVecEnv(VecEnv):
                         "l": int(self._ep_len[w, e]),
                         "t": 0.0,
                     }
-                    info["collision"] = bool(terminated[w, e])
-                    self._record("collision", float(terminated[w, e]))
+                    info["collision"] = bool(collided[w, e])
+                    self._record("collision", float(collided[w, e]))
                     self._record("min_margin", float(self._ep_min_g[w, e]))
                     self._record("ep_len", int(self._ep_len[w, e]))
                 infos.append(info)
